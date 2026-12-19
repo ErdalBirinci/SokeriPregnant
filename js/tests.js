@@ -6,6 +6,7 @@
   const CS = isNode ? require('./csv-core.js') : root.Sokeri.csvCore;
   const F = isNode ? require('./csv-fixtures.js') : root.Sokeri.csvFixtures;
   const ST = isNode ? require('./storage.js') : root.Sokeri.storage;
+  const I = isNode ? require('./i18n.js') : root.Sokeri.i18n;
   const tests = [];
   function test(name, fn) { tests.push({ name, fn }); }
   function assert(cond, msg) { if (!cond) throw new Error(msg || 'Assertion failed'); }
@@ -519,7 +520,7 @@
     eq(res.data.readings[0].id.indexOf('r_'), 0); eq(res.data.profiles[0].name, 'Clinic');
     const minimal = validBackup(); delete minimal.settings; minimal.readings = []; minimal.profiles = [];
     const r2 = C.validateBackup(minimal);
-    eq(r2.ok, true); eq(r2.data.settings.language, 'tr'); eq(r2.data.settings.unit, 'mg/dL');
+    eq(r2.ok, true); eq(r2.data.settings.language, 'en'); eq(r2.data.settings.unit, 'mg/dL');
     // Simulate export -> JSON text -> validate.
     const exported = JSON.parse(JSON.stringify(validBackup()));
     eq(C.validateBackup(exported).ok, true);
@@ -536,7 +537,8 @@
     b = validBackup(); b.readings = {}; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.readings'));
     b = validBackup(); b.profiles[0].targetLow = 200; b.profiles[0].targetHigh = 100; assert(C.validateBackup(b).errors.some((e) => e.key === 'profile.err.targetOrder'));
     b = validBackup(); b.profiles.push(Object.assign({}, b.profiles[0])); assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.profile'));
-    b = validBackup(); b.settings.language = 'de'; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.settings'));
+    b = validBackup(); b.settings.language = 'xx'; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.settings'));
+    for (const code of ['en', 'tr', 'es', 'fr', 'de', 'ar']) { b = validBackup(); b.settings.language = code; eq(C.validateBackup(b).ok, true, 'language ' + code + ' must be accepted'); }
     b = validBackup(); b.settings.cgmInterval = 7; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.settings'));
     b = validBackup(); b.settings.emergencyNumber = '<script>'; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.settings'));
     b = validBackup(); b.questions = 42; assert(C.validateBackup(b).errors.some((e) => e.key === 'import.err.generic'));
@@ -596,11 +598,30 @@
   });
   test('Settings normalization handles bad or partial data', () => {
     const d = C.normalizeSettings(null);
-    eq(d.language, 'tr'); eq(d.unit, 'mg/dL'); eq(d.theme, 'auto'); eq(d.cgmInterval, 'auto'); eq(d.gapLimit, 20); eq(d.coverageWarn, 70);
+    eq(d.language, 'en'); eq(d.unit, 'mg/dL'); eq(d.theme, 'light'); eq(d.cgmInterval, 'auto'); eq(d.gapLimit, 20); eq(d.coverageWarn, 70);
     eq(d.timeline.mode, 'planning');
     const s = C.normalizeSettings({ language: 'en', unit: 'mmol/L', theme: 'neon', cgmInterval: 7, gapLimit: 999, coverageWarn: -5, emergencyNumber: '<b>', trimesterFirstEnd: '27w6d', trimesterSecondEnd: '13w6d', timeline: { mode: 'pregnant', method: 'lmp', datingDate: 'bad' } });
-    eq(s.language, 'en'); eq(s.unit, 'mmol/L'); eq(s.theme, 'auto'); eq(s.cgmInterval, 'auto'); eq(s.gapLimit, 20); eq(s.coverageWarn, 70);
+    eq(s.language, 'en'); eq(s.unit, 'mmol/L'); eq(s.theme, 'light'); eq(s.cgmInterval, 'auto'); eq(s.gapLimit, 20); eq(s.coverageWarn, 70);
     eq(s.emergencyNumber, '112'); eq(s.trimesterFirstEnd, '13w6d'); eq(s.timeline.mode, 'planning'); eq(s.timeline.datingDate, '');
+  });
+
+  test('Languages: six languages, English default, complete translations', () => {
+    const codes = ['en', 'tr', 'es', 'fr', 'de', 'ar'];
+    eq(I.DEFAULT_LANG, 'en'); eq(I.languages().length, 6);
+    eq(codes.every((c) => I.isLang(c)), true); eq(I.isLang('xx'), false);
+    const enKeys = Object.keys(I.I18N.en);
+    for (const code of codes) {
+      const table = I.I18N[code];
+      for (const k of enKeys) {
+        if (k === 'common.minutesShort' && code !== 'en' && code !== 'tr') continue;
+        assert(typeof table[k] === 'string' && table[k].length > 0, code + ' missing ' + k);
+      }
+      assert(I.t(code, 'nav.home') !== 'nav.home', code + ' nav.home translation missing');
+      assert(I.t(code, 'gate.onboard.p1b').length > 20, code + ' safety text missing');
+    }
+    eq(I.t('xx', 'nav.home'), 'Overview'); eq(I.dir('ar'), 'rtl'); eq(I.dir('en'), 'ltr'); eq(I.dir('fr'), 'ltr');
+    eq(I.locale(), 'en-GB'); eq(I.t('de', 'settings.lang.fr'), 'Français');
+    assert(I.pct('ar', 42, 0).indexOf('42') >= 0, 'Arabic percentage should show digits');
   });
 
   async function run() {

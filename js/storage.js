@@ -225,7 +225,7 @@
     return {
       app: APP_ID, format: 'encrypted', v: 1, enc: 'aes-gcm', kdf: 'PBKDF2-SHA256', iterations: keyInfo.iterations,
       salt: keyInfo.salt, iv: bytesToB64(iv), ciphertext: bytesToB64(new Uint8Array(ct)),
-      lang: m.lang === 'en' ? 'en' : 'tr', emergencyNumber: typeof m.emergencyNumber === 'string' ? m.emergencyNumber : '112', savedAt: Date.now()
+      lang: ['en', 'tr', 'es', 'fr', 'de', 'ar'].indexOf(m.lang) >= 0 ? m.lang : 'en', emergencyNumber: typeof m.emergencyNumber === 'string' ? m.emergencyNumber : '112', savedAt: Date.now()
     };
   }
   async function createEncryption(state, passphrase, meta) {

@@ -1,8 +1,8 @@
 /* SokeriPregnant i18n: all display strings, number, date and glucose formatting. */
 (function (root, factory) {
-  if (typeof module === 'object' && module.exports) module.exports = factory();
-  else { root.Sokeri = root.Sokeri || {}; root.Sokeri.i18n = factory(); }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+  if (typeof module === 'object' && module.exports) module.exports = factory(null);
+  else { root.Sokeri = root.Sokeri || {}; root.Sokeri.i18n = factory(root.Sokeri.i18nExtra || {}); }
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (extra) {
   'use strict';
 
   const TR = {
@@ -15,7 +15,7 @@
     'common.showTable': 'Veri tablosunu göster', 'common.viewDataTable': 'Veri tablosu', 'common.hiddenValue': '•••',
     'common.dismiss': 'Kapat', 'common.unknown': 'Bilinmiyor', 'common.yes': 'Evet', 'common.no': 'Hayır',
     'common.approxNote': 'Yaklaşıktır; tarihlendirme için bakım ekibinizin verdiği tarih önceliklidir.',
-    'common.saving': 'Kaydediliyor…', 'common.saved': 'Kaydedildi.',
+    'common.saving': 'Kaydediliyor…', 'common.saved': 'Kaydedildi.', 'common.minutesShort': '{n} dakika',
 
     'nav.label': 'Ana menü', 'nav.home': 'Özet', 'nav.trace': 'Günlük iz', 'nav.agp': 'Ambulatuvar profil (AGP)',
     'nav.calendar': 'Takvim', 'nav.weeks': 'Haftalık gebelik haftaları', 'nav.compare': 'İki dönemi karşılaştır',
@@ -216,7 +216,7 @@
     'common.showTable': 'Show data table', 'common.viewDataTable': 'Data table', 'common.hiddenValue': '•••',
     'common.dismiss': 'Dismiss', 'common.unknown': 'Unknown', 'common.yes': 'Yes', 'common.no': 'No',
     'common.approxNote': 'This is approximate; your care team’s dating takes priority.',
-    'common.saving': 'Saving…', 'common.saved': 'Saved.',
+    'common.saving': 'Saving…', 'common.saved': 'Saved.', 'common.minutesShort': '{n} min',
 
     'nav.label': 'Main menu', 'nav.home': 'Overview', 'nav.trace': 'Daily trace', 'nav.agp': 'Ambulatory profile (AGP)',
     'nav.calendar': 'Calendar', 'nav.weeks': 'Weekly by gestational week', 'nav.compare': 'Compare two periods',
@@ -407,19 +407,47 @@
     'convention.err.format': 'Use weeks + days, for example 13w6d.', 'convention.err.firstTooEarly': 'The first trimester must end at 1w0d or later.', 'convention.err.order': 'The end of the second trimester must be after the end of the first.', 'convention.err.secondTooLate': 'The second trimester can end no later than 41w6d.'
   };
 
-  const I18N = { tr: TR, en: EN };
-  const LOCALES = { tr: 'tr-TR', en: 'en-GB' };
+  const LANGUAGES = [
+    { code: 'en', name: 'English', locale: 'en-GB', dir: 'ltr' },
+    { code: 'tr', name: 'Türkçe', locale: 'tr-TR', dir: 'ltr' },
+    { code: 'es', name: 'Español', locale: 'es-ES', dir: 'ltr' },
+    { code: 'fr', name: 'Français', locale: 'fr-FR', dir: 'ltr' },
+    { code: 'de', name: 'Deutsch', locale: 'de-DE', dir: 'ltr' },
+    { code: 'ar', name: 'العربية', locale: 'ar', dir: 'rtl' }
+  ];
+  const DEFAULT_LANG = 'en';
+  const CODES = LANGUAGES.map((l) => l.code);
+
+  const EXTRA = extra || {};
+  if (typeof require === 'function') {
+    ['es', 'fr', 'de', 'ar'].forEach((code) => {
+      if (!EXTRA[code]) { try { EXTRA[code] = require('./i18n-' + code + '.js'); } catch (e) { EXTRA[code] = {}; } }
+    });
+  }
+
+  const I18N = { en: EN, tr: TR, es: EXTRA.es || {}, fr: EXTRA.fr || {}, de: EXTRA.de || {}, ar: EXTRA.ar || {} };
+  const LOCALES = {};
+  LANGUAGES.forEach((l) => { LOCALES[l.code] = l.locale; });
+
+  function isLang(lang) { return typeof lang === 'string' && CODES.indexOf(lang) >= 0; }
+  function languages() { return LANGUAGES.map((l) => Object.assign({}, l)); }
+  function languageName(code) { const l = LANGUAGES.find((x) => x.code === code); return l ? l.name : ''; }
+  function dir(lang) { const l = LANGUAGES.find((x) => x.code === lang); return l && l.dir === 'rtl' ? 'rtl' : 'ltr'; }
 
   function t(lang, key, params) {
-    const table = I18N[lang] || I18N.tr;
+    if (typeof key === 'string' && key.indexOf('settings.lang.') === 0) {
+      const name = languageName(key.slice('settings.lang.'.length));
+      if (name) return name;
+    }
+    const table = I18N[lang] || I18N[DEFAULT_LANG];
     let s = table[key];
+    if (s === undefined) s = I18N[DEFAULT_LANG][key];
     if (s === undefined) s = I18N.tr[key];
-    if (s === undefined) s = I18N.en[key];
     if (s === undefined) return key;
     if (params) s = s.replace(/\{(\w+)\}/g, (m, k) => (params[k] !== undefined && params[k] !== null ? String(params[k]) : m));
     return s;
   }
-  function locale(lang) { return LOCALES[lang] || LOCALES.tr; }
+  function locale(lang) { return LOCALES[lang] || LOCALES[DEFAULT_LANG]; }
   function isHidden(lang) { return lang === 'hidden'; }
   function num(lang, n, decimals) {
     if (n === null || n === undefined || !Number.isFinite(Number(n))) return '–';
@@ -472,5 +500,5 @@
     return arr.join(lang === 'tr' ? ', ' : ', ');
   }
 
-  return { I18N, t, locale, num, pct, unit, glucose, glucoseWithUnit, formatDate, formatTime, formatDateTime, hmLabel, listNames };
+  return { I18N, LANGUAGES, DEFAULT_LANG, isLang, languages, languageName, dir, t, locale, num, pct, unit, glucose, glucoseWithUnit, formatDate, formatTime, formatDateTime, hmLabel, listNames };
 });

@@ -4,7 +4,7 @@
   const C = Sokeri.core, I = Sokeri.i18n, ST = Sokeri.storage, CS = Sokeri.csvCore, CSV = Sokeri.csv, CH = Sokeri.charts;
   const $ = (sel, root) => (root || document).querySelector(sel);
   const $$ = (sel, root) => Array.from((root || document).querySelectorAll(sel));
-  const APP_VERSION = '1.0.0';
+  const APP_VERSION = '1.1.0';
   const VIEW_ICONS = {
     home: 'home', trace: 'trace', agp: 'agp', calendar: 'calendar', weeks: 'weeks', compare: 'compare',
     summary: 'summary', data: 'data', settings: 'settings', urgent: 'urgent'
@@ -42,7 +42,7 @@
 
   let state = C.freshState();
   let gateMode = null;        // 'onboard' | 'lock' | null
-  let gateLang = 'tr';
+  let gateLang = 'en';
   let gateEmergency = '112';
   let storedEncryptedRecord = null;
   let keyInfo = null;
@@ -230,7 +230,9 @@
   /* ================= document, theme, navigation ================= */
   function applySettings() {
     const s = state.settings;
-    document.documentElement.lang = gateMode ? gateLang : s.language;
+    const activeLang = I.isLang(gateMode ? gateLang : s.language) ? (gateMode ? gateLang : s.language) : I.DEFAULT_LANG;
+    document.documentElement.lang = activeLang;
+    document.documentElement.dir = I.dir(activeLang);
     document.documentElement.dataset.theme = s.theme;
     document.documentElement.dataset.largeText = s.largeText ? 'true' : 'false';
     const pt = $('#privacyToggle');
@@ -456,9 +458,8 @@
       root.innerHTML = `<div class="gate" role="dialog" aria-modal="true" aria-labelledby="gateTitle">
         <div class="gate-inner"><div class="gate-card">
           <div class="gate-brand"><img src="./icons/icon.svg" alt="" width="42" height="42">SokeriPregnant</div>
-          <div class="gate-lang"><span class="label">${esc(tl('gate.onboard.lang'))}</span>
-            <button type="button" class="btn btn-small ${l === 'tr' ? 'btn-primary' : 'btn-secondary'}" data-action="gate-lang" data-lang="tr" aria-pressed="${l === 'tr'}">Türkçe</button>
-            <button type="button" class="btn btn-small ${l === 'en' ? 'btn-primary' : 'btn-secondary'}" data-action="gate-lang" data-lang="en" aria-pressed="${l === 'en'}">English</button>
+          <div class="gate-lang" role="group" aria-label="${esc(tl('gate.onboard.lang'))}"><span class="label">${esc(tl('gate.onboard.lang'))}</span>
+            ${I.languages().map((x) => `<button type="button" class="btn btn-small lang-chip ${l === x.code ? 'btn-primary' : 'btn-secondary'}" data-action="gate-lang" data-lang="${x.code}" aria-pressed="${l === x.code}" lang="${x.code}">${esc(x.name)}</button>`).join('')}
           </div>
           <h1 id="gateTitle">${esc(tl('gate.onboard.title'))}</h1>
           <p class="lede">${esc(tl('gate.onboard.lede'))}</p>
@@ -469,7 +470,7 @@
           </ul>
           <p class="small muted">${esc(tl('gate.onboard.privacyMore'))}</p>
           <div class="gate-actions"><button type="button" class="btn btn-primary" data-action="onboard-accept">${esc(tl('gate.onboard.accept'))}</button></div>
-          <div class="gate-urgent"><span>${esc(tl('urgent.q'))}</span><button type="button" class="btn btn-small btn-urgent-link" data-action="gate-urgent">${esc(tl('gate.onboard.urgent'))}</button></div>
+          <div class="gate-urgent"><button type="button" class="btn btn-small btn-urgent-link" data-action="gate-urgent">${esc(tl('gate.onboard.urgent'))}</button></div>
         </div></div></div>`;
     } else if (gateMode === 'lock') {
       const tl = (k, p) => I.t(l, k, p);
@@ -488,7 +489,7 @@
             <p>${esc(tl('gate.lock.forgotNote'))}</p>
             <button type="button" class="btn btn-small btn-danger" data-action="lock-reset">${esc(tl('gate.lock.reset'))}</button>
           </details></div>
-          <div class="gate-urgent"><span>${esc(tl('urgent.q'))}</span><button type="button" class="btn btn-small btn-urgent-link" data-action="gate-urgent">${esc(tl('gate.lock.urgent'))}</button></div>
+          <div class="gate-urgent"><button type="button" class="btn btn-small btn-urgent-link" data-action="gate-urgent">${esc(tl('gate.lock.urgent'))}</button></div>
         </div></div></div>`;
     } else {
       root.innerHTML = '';
@@ -497,7 +498,7 @@
   }
   function showOnboarding() {
     gateMode = 'onboard';
-    gateLang = state.settings.language === 'en' ? 'en' : 'tr';
+    gateLang = I.isLang(state.settings.language) ? state.settings.language : I.DEFAULT_LANG;
     gateEmergency = state.settings.emergencyNumber;
     $('#app').setAttribute('inert', '');
     $('#app').setAttribute('aria-hidden', 'true');
@@ -507,7 +508,7 @@
   }
   function showLockGate() {
     gateMode = 'lock';
-    gateLang = (storedEncryptedRecord && storedEncryptedRecord.lang === 'en') ? 'en' : 'tr';
+    gateLang = (storedEncryptedRecord && I.isLang(storedEncryptedRecord.lang)) ? storedEncryptedRecord.lang : I.DEFAULT_LANG;
     gateEmergency = (storedEncryptedRecord && typeof storedEncryptedRecord.emergencyNumber === 'string') ? storedEncryptedRecord.emergencyNumber : '112';
     keyInfo = null;
     $('#app').setAttribute('inert', '');
@@ -1440,8 +1441,8 @@
     // Display & language
     h += `<section class="card settings-section" id="settings-display"><h2>${esc(T('settings.displayTitle'))}</h2>
       <form data-form="display-settings" novalidate><div class="pref-grid">
-        <div class="field"><label for="setLanguage">${esc(T('settings.language'))}</label><select id="setLanguage" class="select" data-change="setting-immediate" data-setting="language" data-focus="setLanguage"><option value="tr" ${s.language === 'tr' ? 'selected' : ''}>${esc(T('settings.lang.tr'))}</option><option value="en" ${s.language === 'en' ? 'selected' : ''}>${esc(T('settings.lang.en'))}</option></select></div>
-        <div class="field"><label for="setUnit">${esc(T('settings.unit'))}</label><select id="setUnit" class="select" data-change="setting-immediate" data-setting="unit" data-focus="setUnit"><option value="mg/dL" ${s.unit === 'mg/dL' ? 'selected' : ''}>mg/dL</option><option value="mmol/L" ${s.unit === 'mmol/L' ? 'selected' : ''}>mmol/L</option></select><p class="hint">1 mmol/L = 18,016 mg/dL</p></div>
+        <div class="field"><label for="setLanguage">${esc(T('settings.language'))}</label><select id="setLanguage" class="select" data-change="setting-immediate" data-setting="language" data-focus="setLanguage">${I.languages().map((x) => `<option value="${x.code}" ${s.language === x.code ? 'selected' : ''} lang="${x.code}">${esc(x.name)}</option>`).join('')}</select></div>
+        <div class="field"><label for="setUnit">${esc(T('settings.unit'))}</label><select id="setUnit" class="select" data-change="setting-immediate" data-setting="unit" data-focus="setUnit"><option value="mg/dL" ${s.unit === 'mg/dL' ? 'selected' : ''}>mg/dL</option><option value="mmol/L" ${s.unit === 'mmol/L' ? 'selected' : ''}>mmol/L</option></select><p class="hint">1 mmol/L = ${esc(I.num(lang(), 18.016, 3))} mg/dL</p></div>
         <div class="field"><label for="setTheme">${esc(T('settings.theme'))}</label><select id="setTheme" class="select" data-change="setting-immediate" data-setting="theme" data-focus="setTheme"><option value="auto" ${s.theme === 'auto' ? 'selected' : ''}>${esc(T('settings.theme.auto'))}</option><option value="light" ${s.theme === 'light' ? 'selected' : ''}>${esc(T('settings.theme.light'))}</option><option value="dark" ${s.theme === 'dark' ? 'selected' : ''}>${esc(T('settings.theme.dark'))}</option></select></div>
         <div class="field"><label for="setEmergency">${esc(T('settings.emergency'))}</label><input id="setEmergency" class="input" name="emergencyNumber" type="text" inputmode="tel" maxlength="20" value="${esc(s.emergencyNumber)}" aria-describedby="emergencyHint"><p class="hint" id="emergencyHint">${esc(T('settings.emergencyHint'))}</p></div>
       </div>
@@ -1475,7 +1476,7 @@
     // Range profiles
     h += `<section class="card settings-section" id="settings-profiles"><div class="spread"><h2>${esc(T('settings.profilesTitle'))}</h2><button type="button" class="btn btn-primary btn-small" data-action="profile-new">${svgIcon('plus')} ${esc(T('settings.addProfile'))}</button></div><p class="muted">${esc(T('settings.profilesIntro'))}</p><p class="small ink-soft">${esc(T('profile.enterRangeNote'))}</p>${c ? `<p class="honest-note">${esc(T('settings.sampleActiveNote'))}</p>` : ''}${profilesSettingsHtml()}</section>`;
     // Analysis
-    const intervalOptions = [['auto', T('settings.cgmInterval.auto')], ['1', '1 ' + (lang() === 'tr' ? 'dakika' : 'min')], ['5', '5 ' + (lang() === 'tr' ? 'dakika' : 'min')], ['15', '15 ' + (lang() === 'tr' ? 'dakika' : 'min')]];
+    const intervalOptions = [['auto', T('settings.cgmInterval.auto')], ['1', T('common.minutesShort', { n: '1' })], ['5', T('common.minutesShort', { n: '5' })], ['15', T('common.minutesShort', { n: '15' })]];
     h += `<section class="card settings-section" id="settings-analysis"><h2>${esc(T('settings.analysisTitle'))}</h2><form data-form="analysis" novalidate>
       <div class="pref-grid">
         <div class="field"><label for="anStart">${esc(T('settings.overnightStart'))}</label><input id="anStart" class="input" type="time" name="overnightStart" value="${esc(s.overnightStart)}"><p class="hint">${esc(T('settings.overnightHint'))}</p></div>
@@ -2043,7 +2044,7 @@
   async function applyImmediateSetting(el) {
     const key = el.dataset.setting; if (!key) return;
     let val = el.type === 'checkbox' ? el.checked : el.value;
-    if (key === 'language') val = val === 'en' ? 'en' : 'tr';
+    if (key === 'language') { if (!I.isLang(val)) return; }
     if (key === 'unit' && val !== 'mg/dL' && val !== 'mmol/L') return;
     if (key === 'theme' && ['auto', 'light', 'dark'].indexOf(val) < 0) return;
     state.settings[key] = val;
@@ -2141,7 +2142,7 @@
         case 'toggle-privacy': ev.preventDefault(); go(togglePrivacy); break;
         case 'banner-dismiss': storageBanner = null; render({}); break;
         case 'gate-urgent': openUrgentOverlay(); break;
-        case 'gate-lang': go(async () => { gateLang = a.dataset.lang === 'en' ? 'en' : 'tr'; if (gateMode === 'onboard') { state.settings.language = gateLang; } applySettings(); renderGate(); if (gateMode === 'onboard') await persist(); }); break;
+        case 'gate-lang': go(async () => { const next = a.dataset.lang; if (!I.isLang(next)) return; gateLang = next; if (gateMode === 'onboard') { state.settings.language = gateLang; } applySettings(); renderGate(); if (gateMode === 'onboard') await persist(); }); break;
         case 'onboard-accept': go(acceptOnboarding); break;
         case 'lock-reset': go(lockReset); break;
         case 'modal-close': closeModal(); break;

@@ -3,14 +3,14 @@
   "name": "SokeriPregnant",
   "short_name": "SokeriPregnant",
   "description": "Private, offline glucose visualization for women with type 1 diabetes who are pregnant or planning a pregnancy. Not a medical device.",
-  "lang": "tr",
+  "lang": "en",
   "dir": "ltr",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#F7F6F2",
-  "theme_color": "#F7F6F2",
+  "background_color": "#EEF4FB",
+  "theme_color": "#EEF4FB",
   "categories": ["health", "medical", "lifestyle"],
   "icons": [
     {

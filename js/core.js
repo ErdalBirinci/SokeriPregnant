@@ -15,11 +15,12 @@
   const MANUAL_SOURCES = { fingerstick: true, other: true };
   const BAND_KEYS = ['veryLow', 'low', 'inRange', 'high', 'veryHigh'];
   const DEFAULT_CONVENTION = { firstEnd: '13w6d', secondEnd: '27w6d' };
+  const SUPPORTED_LANGUAGES = ['en', 'tr', 'es', 'fr', 'de', 'ar'];
   const DEFAULT_SETTINGS = {
     onboarded: false,
-    language: 'tr',
+    language: 'en',
     unit: 'mg/dL',
-    theme: 'auto',
+    theme: 'light',
     largeText: false,
     hideNumbers: false,
     emergencyNumber: '112',
@@ -568,7 +569,7 @@
     if (!isObj(input)) return s;
     const src = input;
     if (typeof src.onboarded === 'boolean') s.onboarded = src.onboarded;
-    if (src.language === 'tr' || src.language === 'en') s.language = src.language;
+    if (SUPPORTED_LANGUAGES.indexOf(src.language) >= 0) s.language = src.language;
     if (src.unit === 'mg/dL' || src.unit === 'mmol/L') s.unit = src.unit;
     if (['auto', 'light', 'dark'].indexOf(src.theme) >= 0) s.theme = src.theme;
     ['largeText', 'hideNumbers', 'splitOvernight', 'includeManual'].forEach((k) => { if (typeof src[k] === 'boolean') s[k] = src[k]; });
@@ -610,7 +611,7 @@
     if (rawSettings !== undefined) {
       if (!isObj(rawSettings)) err('import.err.settings');
       else {
-        if (rawSettings.language !== undefined && ['tr', 'en'].indexOf(rawSettings.language) === -1) err('import.err.settings');
+        if (rawSettings.language !== undefined && SUPPORTED_LANGUAGES.indexOf(rawSettings.language) === -1) err('import.err.settings');
         if (rawSettings.unit !== undefined && ['mg/dL', 'mmol/L'].indexOf(rawSettings.unit) === -1) err('import.err.settings');
         if (rawSettings.theme !== undefined && ['auto', 'light', 'dark'].indexOf(rawSettings.theme) === -1) err('import.err.settings');
         if (rawSettings.cgmInterval !== undefined && rawSettings.cgmInterval !== 'auto' && [1, 5, 15].indexOf(rawSettings.cgmInterval) === -1) err('import.err.settings');

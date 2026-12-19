@@ -17,7 +17,7 @@
 
 > **Önemli:** SokeriPregnant bir tıbbi cihaz değildir. Tıbbi tavsiye vermez, insülin dozu hesaplamaz, tanı koymaz ve gebelik sonucu hakkında tahmin yapmaz. Hedef aralık değerleri önermez veya önceden doldurmaz. Bakım ekibinizin planına her zaman uyun.
 
-**Sürüm:** 1.0.0 · **Teknoloji:** Vanilla HTML / CSS / JavaScript · **Derleme adımı yok** · **npm yok** · **Harici kaynak yok**
+**Sürüm:** 1.1.0 · **Teknoloji:** Vanilla HTML / CSS / JavaScript · **Derleme adımı yok** · **npm yok** · **Harici kaynak yok**
 
 ---
 
@@ -51,7 +51,7 @@ Amaç yorum yapmak veya tedavi önermek değildir. Amaç, kişisel eğilimleri g
 - **Çevrimdışı açılır.** İlk yüklemeden sonra uygulama kabuğu önbellekten gelir.
 - **Kurulabilir.** Android, iPhone ve masaüstünde ana ekrana veya uygulama listesine eklenebilir.
 - **Hesap istemez.** Kayıt, e-posta, analitik, çerez, reklam, CDN veya harici yazı tipi yoktur.
-- **Türkçe (varsayılan) ve İngilizce** arayüz sunar.
+- **Altı dilde arayüz** sunar: İngilizce (varsayılan), Türkçe, İspanyolca, Fransızca, Almanca ve Arapça. Arayüz açık, 3D premium bir tasarıma sahiptir; Arapça sağdan sola düzenlenir.
 
 > Ekran görüntüleri, uygulama içindeki **kurgusal örnek veri** ile alınmıştır. Gerçek bir kişinin sağlık verisi içermez.
 
@@ -88,7 +88,7 @@ Amaç yorum yapmak veya tedavi önermek değildir. Amaç, kişisel eğilimleri g
 
 ### Dil, birim ve hedef aralık
 
-- **Türkçe (varsayılan) ve İngilizce** arayüz. Dil ilk açılışta ve Ayarlar'dan değiştirilebilir. Tüm metinler tek bir çeviri tablosunda (`js/i18n.js`) tutulur.
+- **Altı dil:** İngilizce (varsayılan), Türkçe, İspanyolca, Fransızca, Almanca ve Arapça. Dil ilk açılışta ve Ayarlar'dan değiştirilebilir. İngilizce ve Türkçe metinler `js/i18n.js`, diğer dört dil `js/i18n-es.js`, `js/i18n-fr.js`, `js/i18n-de.js` ve `js/i18n-ar.js` dosyalarında tutulur. Tüm diller aynı 736 anahtarı içerir; Arapça `dir="rtl"` ile sağdan sola gösterilir.
 - **mg/dL ve mmol/L** birimleri. Dönüşüm: `1 mmol/L = 18,016 mg/dL`. Değerler her zaman mg/dL olarak saklanır.
 - **Hedef değer önerilmez veya önceden doldurulmaz.** Kullanıcı, bakım ekibinin verdiği aralığı kendisi girer. Ekranda şu not yer alır: *"Bakım ekibinizin size verdiği hedef aralığı girin. SokeriPregnant hedef değer önermez."*
 - **Altı eşik alanı:** çok düşük (isteğe bağlı), düşük, hedef alt sınır, hedef üst sınır, yüksek ve çok yüksek (isteğe bağlı). Sıralama ve makul sınırlar anlaşılır hata mesajlarıyla doğrulanır.
@@ -326,7 +326,11 @@ icons/
   icon-maskable-192.png    Maskable simge, 192x192
   icon-maskable-512.png    Maskable simge, 512x512
 js/
-  i18n.js                  Türkçe ve İngilizce tüm metinler + sayı/tarih/glukoz biçimleyiciler
+  i18n.js                  İngilizce ve Türkçe metinler, dil listesi, yön (LTR/RTL) + sayı/tarih/glukoz biçimleyiciler
+  i18n-es.js               İspanyolca metinler (736 anahtar)
+  i18n-fr.js               Fransızca metinler (736 anahtar)
+  i18n-de.js               Almanca metinler (736 anahtar)
+  i18n-ar.js               Arapça metinler (736 anahtar, RTL)
   core.js                  Saf mantık: birimler, gebelik yaşı, trimester, profiller, dönemler,
                            zaman ağırlıklı metrikler, AGP, haftalık istatistikler, takvim matrisi,
                            ayar normalizasyonu, yedek doğrulama, örnek veri üretimi
@@ -336,7 +340,7 @@ js/
   charts.js                Elle yazılmış SVG çiziciler (yığılmış çubuk, günlük iz, AGP, haftalık çubuklar)
   app.js                   Görünümler, durum, diyaloglar, olaylar, açılış
   csv-fixtures.js          Testler için sentetik satıcı CSV örnekleri (kurgusal veri)
-  tests.js                 Saf fonksiyon test paketi (38 test)
+  tests.js                 Saf fonksiyon test paketi (39 test)
 docs/screenshots/          README için uygulamadan alınmış ekran görüntüleri
 ```
 
@@ -378,7 +382,7 @@ Tüm yollar görelidir; bu yüzden uygulama `/SokeriPregnant/` gibi bir GitHub P
 
 ## Testler ve doğrulama
 
-- **Tarayıcı:** [tests.html](https://erdalbirinci.github.io/SokeriPregnant/tests.html) sayfasını açın (veya yerel sunucuda `/tests.html`). Özet **38 passed, 0 failed** göstermelidir.
+- **Tarayıcı:** [tests.html](https://erdalbirinci.github.io/SokeriPregnant/tests.html) sayfasını açın (veya yerel sunucuda `/tests.html`). Özet **39 passed, 0 failed** göstermelidir.
 - **Node:** proje klasöründe `node js/tests.js` komutunu çalıştırın. Node 18+ yeterlidir; paket gerekmez.
 
 Kapsam:
@@ -398,7 +402,7 @@ Kapsam:
 ### Bu sürümde yapılan erişilebilirlik doğrulaması
 
 - `node --check` tüm değişen betiklerde geçti.
-- Node testleri: **38 geçti, 0 başarısız**. Headless Chrome test sayfası: **38 geçti, 0 başarısız**.
+- Node testleri: **39 geçti, 0 başarısız**. Headless Chrome test sayfası: **39 geçti, 0 başarısız**.
 - Sentetik 100 noktalı günlük iz: tek tab durağı, Sol/Sağ/Home/End tuşları günü değiştirmeden çalışıyor, SVG özeti ve klavye ipucu doğru, görsel eksenler gizli, erişilebilirlik ağacında 100 nokta düğmesi var.
 - Diyalog testi: Tab diyalog içinde kalıyor, Escape odak döndürüyor, yıkıcı onay Vazgeç'te başlıyor; haftalık grafik etiketleri ve sayı gizleme kipi doğrulandı.
 - Sentetik 20.000 satırlık CSV: analiz başlangıç + 3 kilometre taşı; içe aktarma `Importing…` + 3 kilometre taşı + tam sonuç duyurdu; eşleştirme ilk alana, sonuç Done düğmesine odaklandı.
@@ -433,7 +437,7 @@ Kapsam:
 - **Depolama:** IndexedDB tercih edilir, otomatik localStorage yedeği vardır. Gizli gezinme veya engellenen depolama yalnızca oturum boyunca bellekte çalışabilir. Tarayıcı verisini silmek her şeyi siler; sunucu kopyası yoktur.
 - **iOS** PWA yükleme istemi göstermez; Safari → Paylaş → Ana Ekrana Ekle kullanın. Safari ve Ana Ekran uygulaması ayrı veri depoları tutabilir; sistem baskısı altında depolama silinebilir. Önce kurun ve verileri taşımak için JSON dışa/içe aktarmayı kullanın.
 - **Tarayıcı desteği:** ES2017+, SVG, WebCrypto ve (worker içe aktarma için) Web Workers destekleyen güncel tarayıcılar. WebCrypto yoksa uygulama kilidi ve şifreli yedekler açık bir mesajla devre dışı kalır; Web Workers yoksa CSV içe aktarma donmak veya sessizce başarısız olmak yerine hata gösterir.
-- **Türkçe ve İngilizceden başka çeviri yoktur.**
+- **Altı dil desteklenir:** İngilizce (varsayılan), Türkçe, İspanyolca, Fransızca, Almanca ve Arapça. Çeviriler tıbbi güvenlik ve gizlilik notlarını korur; Arapça sağdan-sola düzeni destekler. Yeni bir metin eklenirse tüm dil dosyalarına eklenmelidir.
 - **Erişilebilirlik:** gerçek ekran okuyucu ve fiziksel telefon turu henüz yapılmadı; ayrıntılar yukarıda ve `DEVICE-QA.md` içindedir.
 
 ---
@@ -458,7 +462,7 @@ Bu proje statik dosyalardan oluşur; sunucu kodu, ortam değişkeni veya derleme
 6. İlk yüklemeden sonra DevTools ağını kapatın (veya uçak moduna geçin) ve yenileyin; uygulama yine açılmalı. Dosyaları güncellediğinizde `sw.js` içindeki `VERSION` değerini artırın ki yeni önbellek eskisinin yerine geçsin; kullanıcılar bir yenileme isteyebilir.
 7. `.nojekyll` dosyası Pages'in Jekyll derlemesini atlamasını sağlar; kök klasörde kalmalıdır.
 
-> **Not:** `sw.js` şu anda `v1.0.6` sürümünü kullanır. Uygulama kabuğunda değişiklik yaparsanız `VERSION` değerini artırın ve `DEVICE-QA.md` OFF-07 adımını uygulayın.
+> **Not:** `sw.js` şu anda `v1.1.0` sürümünü kullanır. Uygulama kabuğunda değişiklik yaparsanız `VERSION` değerini artırın ve `DEVICE-QA.md` OFF-07 adımını uygulayın.
 
 ---
 

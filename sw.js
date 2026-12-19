@@ -1,13 +1,17 @@
 /* SokeriPregnant service worker: cache-first app shell, versioned cache. */
 'use strict';
 
-const VERSION = 'v1.0.6';
+const VERSION = 'v1.1.0';
 const CACHE_NAME = `sokeripregnant-${VERSION}`;
 const APP_SHELL = [
   './',
   './index.html',
   './styles.css',
   './manifest.json',
+  './js/i18n-es.js',
+  './js/i18n-fr.js',
+  './js/i18n-de.js',
+  './js/i18n-ar.js',
   './js/i18n.js',
   './js/core.js',
   './js/csv-core.js',
