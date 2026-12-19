@@ -607,20 +607,29 @@
 
   test('Languages: six languages, English default, complete translations', () => {
     const codes = ['en', 'tr', 'es', 'fr', 'de', 'ar'];
-    eq(I.DEFAULT_LANG, 'en'); eq(I.languages().length, 6);
+    eq(I.DEFAULT_LANG, 'en'); eq(I.languages().map((l) => l.code).join(','), codes.join(','));
     eq(codes.every((c) => I.isLang(c)), true); eq(I.isLang('xx'), false);
     const enKeys = Object.keys(I.I18N.en);
+    eq(enKeys.length, 737);
+    const ph = (s) => (String(s).match(/\{\w+\}/g) || []).sort().join(',');
+    const critical = ['urgent.body', 'urgent.note', 'gate.onboard.p1b', 'gate.onboard.p2b', 'gate.onboard.p3b', 'gate.onboard.privacyMore', 'gate.lock.forgotNote', 'gate.lock.resetConfirm', 'settings.lockHonest', 'settings.lockNoCrypto', 'backup.noCrypto', 'backup.wrongPassword', 'settings.aboutBody', 'settings.aboutData', 'settings.resetBody', 'data.deleteAllConfirm2', 'data.exportNote', 'data.encExport.note', 'data.json.replaceNote', 'data.json.lockNote', 'range.requiredBody', 'home.aboutBody', 'settings.coverageWarnHint', 'summary.footer'];
     for (const code of codes) {
       const table = I.I18N[code];
+      eq(Object.keys(table).length, enKeys.length, code + ' key count');
       for (const k of enKeys) {
-        if (k === 'common.minutesShort' && code !== 'en' && code !== 'tr') continue;
-        assert(typeof table[k] === 'string' && table[k].length > 0, code + ' missing ' + k);
+        assert(typeof table[k] === 'string' && table[k].trim().length > 0, code + ' missing ' + k);
+        eq(ph(table[k]), ph(I.I18N.en[k]), code + ' placeholder mismatch ' + k);
       }
       assert(I.t(code, 'nav.home') !== 'nav.home', code + ' nav.home translation missing');
       assert(I.t(code, 'gate.onboard.p1b').length > 20, code + ' safety text missing');
+      const urgent = I.t(code, 'urgent.body', { number: '112' });
+      assert(urgent.indexOf('112') >= 0 && urgent.indexOf('{number}') < 0, code + ' urgent body must show the emergency number');
+      if (code !== 'en') {
+        for (const k of critical) assert(table[k] !== I.I18N.en[k], code + ' safety/privacy text is not translated: ' + k);
+      }
     }
     eq(I.t('xx', 'nav.home'), 'Overview'); eq(I.dir('ar'), 'rtl'); eq(I.dir('en'), 'ltr'); eq(I.dir('fr'), 'ltr');
-    eq(I.locale(), 'en-GB'); eq(I.t('de', 'settings.lang.fr'), 'Français');
+    eq(I.locale(), 'en-GB'); eq(I.t('de', 'settings.lang.fr'), 'Français'); eq(I.t('es', 'settings.lang.de'), 'Deutsch');
     assert(I.pct('ar', 42, 0).indexOf('42') >= 0, 'Arabic percentage should show digits');
   });
 
