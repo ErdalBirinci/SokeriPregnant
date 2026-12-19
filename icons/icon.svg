@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-label="SokeriPregnant icon">
+  <rect width="512" height="512" rx="116" fill="#2F6F6B"/>
+  <circle cx="392" cy="128" r="20" fill="#D9CCEB"/>
+  <path d="M256 92 C 204 176 148 232 148 310 a108 108 0 0 0 216 0 C 364 232 308 176 256 92 Z" fill="#F7F6F2"/>
+  <path d="M190 316 H 228 L 244 278 L 266 346 L 284 306 L 294 316 H 322" fill="none" stroke="#2F6F6B" stroke-width="18" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="143" cy="142" r="10" fill="#D8C3A5"/>
+</svg>

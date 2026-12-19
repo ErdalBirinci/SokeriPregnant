@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="tr" data-theme="auto">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' blob:; style-src 'self'; img-src 'self' data: blob:; font-src 'self'; connect-src 'none'; worker-src 'self' blob:; manifest-src 'self'; media-src 'none'; object-src 'none'; base-uri 'self'; form-action 'self'">
+  <meta name="theme-color" content="#F7F6F2">
+  <meta name="description" content="SokeriPregnant: a private, offline glucose visualization tool for women with type 1 diabetes who are pregnant or planning a pregnancy.">
+  <meta name="color-scheme" content="light dark">
+  <title>SokeriPregnant</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="./icons/icon-192.png">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <div id="app" class="app">
+    <header class="topbar" id="topbar">
+      <button type="button" class="brand" data-action="go-home" aria-label="SokeriPregnant">
+        <img src="./icons/icon.svg" alt="" width="34" height="34">
+        <span class="brand-name">SokeriPregnant</span>
+      </button>
+      <div class="topbar-actions">
+        <button type="button" class="icon-btn privacy-btn" id="privacyToggle" data-action="toggle-privacy" aria-pressed="false">
+          <span class="icon" id="privacyIcon" aria-hidden="true"></span>
+          <span class="icon-btn-label" id="privacyLabel"></span>
+        </button>
+        <button type="button" class="icon-btn menu-btn" id="menuBtn" data-action="toggle-nav" aria-expanded="false" aria-controls="navDrawer">
+          <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg></span>
+          <span class="icon-btn-label" id="menuLabel"></span>
+        </button>
+      </div>
+    </header>
+
+    <div class="shell">
+      <div class="nav-scrim" id="navScrim" data-action="close-nav" hidden></div>
+      <aside class="nav-drawer" id="navDrawer" aria-label="Main navigation">
+        <nav class="nav" id="navList"></nav>
+        <div class="nav-foot">
+          <p class="small muted" id="navPrivacyNote"></p>
+          <button type="button" class="btn btn-urgent-link" data-nav="urgent" id="navUrgent"></button>
+        </div>
+      </aside>
+      <main id="main" tabindex="-1" class="main">
+        <div id="view" class="view"></div>
+      </main>
+    </div>
+  </div>
+
+  <div id="gateRoot"></div>
+  <div id="dialogRoot"></div>
+  <dialog id="privacyShield" class="privacy-shield" aria-label="SokeriPregnant">
+    <img src="./icons/icon.svg" alt="" width="52" height="52">
+    <span>SokeriPregnant</span>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <noscript>
+    <div class="noscript">SokeriPregnant needs JavaScript to run. All processing happens on your device.</div>
+  </noscript>
+
+  <script src="./js/i18n.js"></script>
+  <script src="./js/core.js"></script>
+  <script src="./js/csv-core.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/csv.js"></script>
+  <script src="./js/charts.js"></script>
+  <script src="./js/app.js"></script>
+</body>
+</html>

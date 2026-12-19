@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F7F6F2">
+  <title>SokeriPregnant · Self-tests</title>
+  <link rel="icon" href="./icons/icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./styles.css">
+  <style>
+    .test-page { max-width: 880px; margin: 0 auto; padding: 2rem 1rem 4rem; }
+    .test-list { list-style: none; padding: 0; margin: 1rem 0; }
+    .test-item { display: flex; gap: 0.8rem; align-items: flex-start; padding: 0.65rem 0.8rem; border: 1px solid var(--line); border-radius: 12px; margin-bottom: 0.5rem; background: var(--surface); }
+    .test-mark { font-weight: 750; font-size: 0.78rem; padding: 0.15rem 0.4rem; border-radius: 6px; flex: none; }
+    .test-item.pass .test-mark { background: var(--primary-soft); color: var(--primary-text); }
+    .test-item.fail .test-mark { background: var(--danger-soft); color: var(--danger); }
+    .test-item.fail code { display: block; margin-top: 0.3rem; white-space: pre-wrap; }
+    .test-summary { font-weight: 750; padding: 0.8rem 1rem; border-radius: 12px; background: var(--surface-2); }
+    .test-summary.pass { background: var(--primary-soft); color: var(--primary-text); }
+    .test-summary.fail { background: var(--danger-soft); color: var(--danger); }
+    .test-page a { font-weight: 650; }
+  </style>
+</head>
+<body>
+  <main class="test-page">
+    <p><a href="./index.html">← SokeriPregnant</a></p>
+    <h1>SokeriPregnant self-tests</h1>
+    <p class="muted">Pure-function checks for units, gestational age, time-weighted metrics, AGP percentiles, CSV parsing, deduplication, profile scheduling and backup validation. The same tests run in Node with <code>node js/tests.js</code>.</p>
+    <p id="testSummary" class="test-summary" role="status" aria-live="polite">Running…</p>
+    <ul id="testList" class="test-list"></ul>
+  </main>
+  <script src="./js/core.js"></script>
+  <script src="./js/csv-core.js"></script>
+  <script src="./js/csv-fixtures.js"></script>
+  <script src="./js/storage.js"></script>
+  <script src="./js/tests.js"></script>
+</body>
+</html>
