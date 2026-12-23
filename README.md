@@ -484,6 +484,10 @@ Key manual checks:
 
 ---
 
+## License
+
+Released under the [MIT License](LICENSE). You may use, copy, modify and share the app, with the copyright and permission notice kept in copies.
+
 ## Contributing and feedback
 
 This project is made of static files only; after a change, at least run `node js/tests.js` and the `tests.html` page. Do not weaken the medical safety and privacy rules:
